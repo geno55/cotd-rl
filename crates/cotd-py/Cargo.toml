@@ -1,0 +1,10 @@
+[package]
+name = "cotd-py"
+version = "0.1.0"
+edition = "2021"
+description = "Zero-JSON C-ABI bindings writing into pinned host buffers"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>cotd — Visual Replay Verifier</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="viewport"></canvas>
+  <div id="hud">
+    <div id="replay-controls">
+      <select id="replay-select"></select>
+      <input id="replay-upload" type="file" />
+      <button id="btn-play">Play</button>
+      <input id="scrubber" type="range" min="0" max="100" value="0" />
+      <span id="tick-label">t=0</span>
+    </div>
+  </div>
+  <script src="assets.js"></script>
+  <script src="renderer.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

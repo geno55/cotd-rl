@@ -1,0 +1,17 @@
+{
+  "project": "cotd",
+  "mode": "decompile",
+  "loop_mode": "campaign",
+  "goal_type": "target",
+  "limits": {
+    "max_usd": 1.0,
+    "max_wall_hours": 24.0
+  },
+  "target": {
+    "metric": "full_game_clear_rate",
+    "value": 0.9,
+    "achieved": false
+  },
+  "held": {},
+  "entries": []
+}

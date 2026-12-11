@@ -1,0 +1,5 @@
+/* Style this minimal HUD to match the target game's native UI / debug panels. */
+html, body { margin: 0; height: 100%; overflow: hidden; background: #141619; color: #e6e6e6; font-family: sans-serif; }
+#viewport { display: block; width: 100vw; height: 100vh; }
+#hud { position: fixed; left: 12px; bottom: 12px; right: 12px; pointer-events: none; }
+#replay-controls { pointer-events: auto; display: inline-flex; gap: 8px; align-items: center; padding: 6px 10px; background: rgba(20,22,25,0.88); border: 1px solid #4a5058; }

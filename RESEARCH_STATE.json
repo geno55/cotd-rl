@@ -1,0 +1,10 @@
+{
+  "project": "cotd",
+  "engine_git_sha": null,
+  "obs_schema_hash": null,
+  "trace_regime": "unknown",
+  "truth_gate_passed": false,
+  "active_jobs": [],
+  "verified_sota_by_queue": {},
+  "open_hypotheses": []
+}
