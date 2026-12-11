@@ -33,3 +33,7 @@ results.tsv
 out/
 .venv/
 modal_bench.py
+
+# ROM-derived research artefacts (game graphics, decoded tables)
+research/**/*.png
+research/arch5/spawn_table.txt

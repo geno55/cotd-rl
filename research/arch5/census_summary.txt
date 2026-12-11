@@ -1,0 +1,61 @@
+===== arch5_census_s1 rows 11189
+ kind  0 actions(frames): 00:5409 01:2042 03:140 04:525 05:753
+ kind  1 actions(frames): 00:759 04:325 05:217 06:277 07:593 08:132 17:17
+   start kind  0 act 01 n= 62 |dx| med  16 [  0.. 21] |dy| med   1
+   start kind  0 act 03 n=  7 |dx| med  15 [  0.. 20] |dy| med  10
+   start kind  0 act 04 n= 19 |dx| med  18 [ 14.. 21] |dy| med   8
+   start kind  0 act 05 n=  7 |dx| med  63 [ 39.. 75] |dy| med  16
+   start kind  1 act 04 n= 11 |dx| med  16 [ 15.. 21] |dy| med  11
+   start kind  1 act 05 n=  2 |dx| med  68 [ 37.. 68] |dy| med  17
+   start kind  1 act 06 n=  9 |dx| med  38 [ 31.. 42] |dy| med   2
+   start kind  1 act 07 n= 20 |dx| med  16 [ 13.. 21] |dy| med   2
+   start kind  1 act 08 n=  2 |dx| med  16 [ 16.. 16] |dy| med   8
+   start kind  1 act 17 n=  2 |dx| med  18 [  7.. 18] |dy| med  16
+  player HP drops attributed to nearest enemy: {'near k0 act 01': 16, 'near k0 act 00': 4, 'near k1 act 07': 6, 'near k1 act 17': 1}
+===== arch5_census_s2 rows 11634
+ kind  4 actions(frames): 00:4543 01:782 04:250 05:213 19:45
+ kind  5 actions(frames): 00:962 04:225 05:107 06:505 07:530 1A:729 1C:519 25:2224
+   start kind  4 act 01 n= 23 |dx| med  17 [  3.. 21] |dy| med   3
+   start kind  4 act 04 n= 10 |dx| med  20 [ 12.. 21] |dy| med   8
+   start kind  4 act 05 n=  2 |dx| med  62 [ 57.. 62] |dy| med  16
+   start kind  4 act 19 n=  3 |dx| med  18 [ 10.. 21] |dy| med  34
+   start kind  5 act 04 n=  9 |dx| med  16 [ 12.. 20] |dy| med   8
+   start kind  5 act 05 n=  1 |dx| med  49 [ 49.. 49] |dy| med  12
+   start kind  5 act 06 n= 16 |dx| med  38 [ 23.. 42] |dy| med   3
+   start kind  5 act 07 n= 19 |dx| med   9 [  1.. 18] |dy| med   4
+   start kind  5 act 1A n= 25 |dx| med  16 [  1.. 19] |dy| med   0
+   start kind  5 act 1C n= 11 |dx| med  16 [  0.. 19] |dy| med   8
+  player HP drops attributed to nearest enemy: {'near k5 act 00': 1, 'near k4 act 01': 8, 'near k5 act 06': 1, 'near k4 act 00': 1, 'near k5 act 1A': 4, 'near k5 act 07': 1}
+===== arch5_census_s3 rows 11493
+ kind  2 actions(frames): 00:3618 04:342 05:219 18:1377 19:109
+ kind  3 actions(frames): 00:2447 04:550 05:327 06:607 07:574 1A:794 1B:213 25:316
+   start kind  2 act 04 n= 14 |dx| med  21 [ 16.. 21] |dy| med   8
+   start kind  2 act 05 n=  2 |dx| med  79 [ 73.. 79] |dy| med  53
+   start kind  2 act 18 n= 43 |dx| med  19 [  1.. 22] |dy| med   1
+   start kind  2 act 19 n=  5 |dx| med  20 [  5.. 22] |dy| med  14
+   start kind  3 act 04 n= 21 |dx| med  16 [ 12.. 21] |dy| med   8
+   start kind  3 act 05 n=  3 |dx| med  49 [ 45.. 56] |dy| med  12
+   start kind  3 act 06 n= 20 |dx| med  34 [ 24.. 42] |dy| med   2
+   start kind  3 act 07 n= 21 |dx| med  16 [  2.. 21] |dy| med   8
+   start kind  3 act 1A n= 27 |dx| med  18 [  0.. 21] |dy| med   2
+   start kind  3 act 1B n=  8 |dx| med  16 [ 14.. 22] |dy| med   5
+  player HP drops attributed to nearest enemy: {'near k2 act 00': 2, 'near k2 act 18': 9, 'near k3 act 04': 2, 'near k3 act 1A': 8, 'near k3 act 07': 6, 'near k2 act 19': 1, 'near k3 act 00': 5, 'near k3 act 1B': 2}
+===== arch5_census_s4 rows 10777
+ kind  6 actions(frames): 00:2110 04:50 1D:203 25:500
+ kind  7 actions(frames): 00:1941 04:375 05:17 1D:303
+ kind  8 actions(frames): 00:1844 04:300 05:216 06:414 19:128 1E:430 1F:312 25:1634
+   start kind  6 act 04 n=  2 |dx| med  18 [ 16.. 18] |dy| med  13
+   start kind  6 act 1D n=  7 |dx| med  43 [ 28.. 62] |dy| med   1
+   start kind  7 act 04 n= 15 |dx| med  18 [ 13.. 21] |dy| med   8
+   start kind  7 act 05 n=  1 |dx| med  56 [ 56.. 56] |dy| med  16
+   start kind  7 act 1D n= 11 |dx| med  21 [ 19.. 50] |dy| med   0
+   start kind  8 act 04 n= 11 |dx| med  16 [ 12.. 20] |dy| med   8
+   start kind  8 act 05 n=  2 |dx| med  19 [ 18.. 19] |dy| med  21
+   start kind  8 act 06 n= 13 |dx| med  35 [ 23.. 38] |dy| med   8
+   start kind  8 act 19 n=  6 |dx| med  18 [ 15.. 21] |dy| med   8
+   start kind  8 act 1E n= 12 |dx| med  16 [  6.. 21] |dy| med   1
+   start kind  8 act 1F n= 10 |dx| med  16 [  2.. 21] |dy| med   3
+  player HP drops attributed to nearest enemy: {'near k6 act 1D': 3, 'near k8 act 04': 3, 'near k8 act 19': 1, 'near k8 act 00': 3, 'near k8 act 1F': 1, 'near k7 act 1D': 5, 'near k8 act 1E': 1}
+===== arch5_census_s5 rows 11874
+ kind  9 actions(frames): 00:11874
+  player HP drops attributed to nearest enemy: {}

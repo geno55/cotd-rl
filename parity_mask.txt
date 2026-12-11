@@ -1,0 +1,12 @@
+# RAM bytes excluded from the sim-vs-Mesen byte compare (the stack page $0100-$01FF is always excluded by parity).
+# Each entry: address or range, then the reason. Source: research/arch4/REPORT.md (Q1, Q3, Q6).
+$03          # player-2 pad: DMC DMA conflicts corrupt $4017 reads on hardware; used only in 2P mode
+$30          # raw last $4017 read incl. open-bus bits ($40 in Mesen, $41/$01/$E1 under DMC conflicts)
+$FF          # $4015 APU status read by the music tick (0:D713); APU not modelled; read only by the sound driver
+$0706        # never accessed: power-on garbage
+$0708-$07FF  # never accessed: power-on garbage
+$F5          # sound driver RAM (arch4 Q6): game logic never reads it; diverges because $4015/APU is not modelled
+$F7-$FB      # sound driver RAM
+$FE          # sound driver RAM
+$0600-$0611  # sound driver RAM ($0612 is read by game logic at 1:FC1B, so it stays compared)
+$0613-$06FF  # sound driver RAM

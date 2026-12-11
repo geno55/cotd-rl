@@ -206,6 +206,37 @@ def find_rts_tables(bk, max_entries=64):
     return found
 
 
+def analyse(i, data, cdl, names=None):
+    """Full analysis of one bank: CDL seeds, recursive descent, RTS-dispatch fixpoint, dispatch tables."""
+    bk = Bank(i, data, cdl)
+    seeds = [data[0x7FFC] | data[0x7FFD] << 8, data[0x7FFA] | data[0x7FFB] << 8]
+    for o in range(0x8000):
+        f = bk.cdl[o]
+        if f & 0x0C and f & 1:
+            seeds.append(0x8000 + o)
+        if f & 1 and (o == 0 or not bk.cdl[o - 1] & 1):
+            seeds.append(0x8000 + o)
+    seeds += [a for (b, a) in (names or {}) if b == i]
+    bk.run(seeds)
+    # executed code reached only through RTS dispatch (pushed address - 1) or similar: seed the
+    # first undecoded executed byte of each run and repeat until nothing changes
+    while True:
+        extra = [0x8000 + o for o in range(0x8000)
+                 if bk.cdl[o] & 1 and (0x8000 + o) not in bk.owner and (0x8000 + o) not in bk.alt
+                 and (o == 0 or (0x7FFF + o) in bk.owner or not bk.cdl[o - 1] & 1)]
+        if not extra:
+            break
+        before = len(bk.owner) + len(bk.alt)
+        bk.run(extra)
+        if len(bk.owner) + len(bk.alt) == before:
+            break
+    for t, ents in find_rts_tables(bk):
+        bk.run(ents)
+    bk.all_insn = dict(bk.insn)
+    bk.all_insn.update(bk.alt)
+    return bk
+
+
 def fmt_operand(name, mode, ln, val, pc, labels):
     def lab(a):
         return labels.get(a) or '$%04X' % a
@@ -323,32 +354,7 @@ def main():
     os.makedirs(a.out, exist_ok=True)
     rep = ['cdl files: %d' % len(cdls)]
     for i, data in enumerate(banks):
-        bk = Bank(i, data, cdl[i * 0x8000:(i + 1) * 0x8000])
-        seeds = [data[0x7FFC] | data[0x7FFD] << 8, data[0x7FFA] | data[0x7FFB] << 8]
-        for o in range(0x8000):
-            f = bk.cdl[o]
-            if f & 0x0C and f & 1:
-                seeds.append(0x8000 + o)
-            if f & 1 and (o == 0 or not bk.cdl[o - 1] & 1):
-                seeds.append(0x8000 + o)
-        seeds += [a for (b, a) in names if b == i]
-        bk.run(seeds)
-        # executed code reached only through RTS dispatch (pushed address - 1) or similar: seed the
-        # first undecoded executed byte of each run and repeat until nothing changes
-        while True:
-            extra = [0x8000 + o for o in range(0x8000)
-                     if bk.cdl[o] & 1 and (0x8000 + o) not in bk.owner and (0x8000 + o) not in bk.alt
-                     and (o == 0 or (0x7FFF + o) in bk.owner or not bk.cdl[o - 1] & 1)]
-            if not extra:
-                break
-            before = len(bk.owner) + len(bk.alt)
-            bk.rts_targets = getattr(bk, 'rts_targets', set()) | set(extra)
-            bk.run(extra)
-            if len(bk.owner) + len(bk.alt) == before:
-                break
-        tables = find_rts_tables(bk)
-        for tbl, ents in tables:
-            bk.run([e for e in ents])
+        bk = analyse(i, data, cdl[i * 0x8000:(i + 1) * 0x8000], names)
         src, labels = emit(bk, names)
         open(os.path.join(a.out, 'bank%d.s' % i), 'w').write(src)
         code_bytes = len(bk.owner)
