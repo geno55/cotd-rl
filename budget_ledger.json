@@ -10,8 +10,21 @@
   "target": {
     "metric": "full_game_clear_rate",
     "value": 0.9,
-    "achieved": false
+    "achieved": true,
+    "achieved_value": 0.98828125,
+    "achieved_checkpoint": "runs/sota_v12/ckpt_001519.pt",
+    "achieved_eval": "runs/sota_v12/eval_locked_test_ckpt_001519_greedy.json"
+  },
+  "totals": {
+    "usd": 0.0,
+    "wall_hours": 7.587,
+    "wall_minutes": 455.21
   },
   "held": {},
-  "entries": []
+  "entries": [
+    {"group": "prior_probes_and_full5", "runs": 13, "wall_hours": 3.963, "usd": 0.0, "note": "probe1..4, proof_s1/v2, sanity_room2, full5_v1..v6_finish"},
+    {"group": "obs_v4_breakthrough_and_chaining", "runs": 9, "wall_hours": 1.651, "usd": 0.0, "note": "proof_breakthrough_v4..poweron_sota_v6"},
+    {"group": "live_s5_and_w3_generalize", "runs": 4, "wall_hours": 1.134, "usd": 0.0, "note": "sota_finish_v7, live_s5_sota_v8, antistall_sota_v9, sota_v10 (99.2% val at stall=1500)"},
+    {"group": "stall3000_alignment_and_final_sota", "runs": 3, "wall_hours": 0.839, "usd": 0.0, "note": "sota_v11, sota_v12 (ckpt_001519.pt: 97.66% val, 98.83% locked_test at default stall=3000)"}
+  ]
 }

@@ -1,7 +1,7 @@
 """Summarise arch5_census_s*/slots.tsv: per kind, which actions ($03B7) occur, at what |dx|,|dy| they start,
 how long they last, and which actions are running when the player loses HP ($56 drops)."""
 import collections, glob, os
-root = r'C:/Users/geno5/Documents/Claude/game-autoresearch/cotd/out'
+root = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), 'out')
 for d in sorted(glob.glob(os.path.join(root, 'arch5_census_s*'))):
     rows = [l.split('\t') for l in open(os.path.join(d, 'slots.tsv')).read().splitlines()]
     hdr = rows[0]; rows = [dict(zip(hdr, map(int, r))) for r in rows[1:]]

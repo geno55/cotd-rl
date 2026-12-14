@@ -1,10 +1,79 @@
 {
   "project": "cotd",
-  "engine_git_sha": null,
-  "obs_schema_hash": null,
-  "trace_regime": "unknown",
-  "truth_gate_passed": false,
+  "status": "complete",
+  "engine_sha256": "bdf34d7ca12a1342bdd777336c1ce1c5e1b99a01b7b65f759e6e853f10717255",
+  "obs_schema_hash": "7f3d3be7443576ec56f2ccc4d09b699c36ea775f3dfb6b8975f7aff743b8281a",
+  "obs_schema": "cotd-obs-v4 g89(wx,exit,0D,prev_act) s5x16(stag,atk,rdy) haz/mplat3x3 terr9x5+mplat ext20(c6mod64,s2plat11,0C,68,mplat2x3)",
+  "rom_sha256": "2c914f942bad9bffeacadf077e92e73784648357cfdb5c83a9f28c375b3a7e35",
+  "trace_regime": "zero_trace_long_horizon",
+  "truth_gate_passed": true,
+  "truth_gate_checks": "10/10",
+  "truth_gate_file": "out/truth_gate.json",
+  "behavior_checker_verdict": "PASS",
+  "parity": {
+    "verified_frames_from_power_on": 366555,
+    "covering": "stages 1-5 up to stage 5 screen 4 (explore3 movie)",
+    "full_clear_verified": "out/chain_win1: 278193 frames power-on to ending, all NMIs match (72 DMC pad repairs)",
+    "known_unmodelled": ["DMC-DMA controller glitch (repaired in oracle)", "APU/sound RAM (masked)"]
+  },
+  "search_full_clear": {"movie": "out/explore7_s1/movie_chain.bin", "frames": 278070, "lives_left": 3},
+  "action_set": "18 actions incl. 16 hold-A charge, 17 weapon-switch macro (user approved 2026-12-11)",
   "active_jobs": [],
-  "verified_sota_by_queue": {},
+  "verified_sota_by_queue": {
+    "full_game_power_on": {
+      "checkpoint": "runs/sota_v12/ckpt_001519.pt",
+      "arch": "resln",
+      "hidden": 512,
+      "obs_dim": 243,
+      "n_actions": 18,
+      "stall_steps": 3000,
+      "val_greedy_128": {
+        "clear_rate": 0.9765625,
+        "wins": 125,
+        "count": 128,
+        "ci95": [0.9453125, 1.0],
+        "mean_progress": 997.52734375,
+        "mean_deaths": 0.953125,
+        "faults": 0,
+        "control_violations": 0,
+        "file": "runs/sota_v12/eval_val_ckpt_001519_greedy.json"
+      },
+      "val_sampled_64": {
+        "clear_rate": 0.65625,
+        "wins": 42,
+        "count": 64,
+        "ci95": [0.546875, 0.765625],
+        "mean_progress": 942.234375,
+        "mean_deaths": 0.90625,
+        "faults": 0,
+        "control_violations": 0,
+        "file": "runs/sota_v12/eval_val_ckpt_001519_sampled.json"
+      },
+      "locked_test_greedy_256": {
+        "clear_rate": 0.98828125,
+        "wins": 253,
+        "count": 256,
+        "ci95": [0.97265625, 1.0],
+        "mean_progress": 998.763671875,
+        "mean_deaths": 1.015625,
+        "faults": 0,
+        "control_violations": 0,
+        "split_400000_400127": "127/128 (0.9922)",
+        "split_400128_400255_untouched": "126/128 (0.9844)",
+        "file": "runs/sota_v12/eval_locked_test_ckpt_001519_greedy.json"
+      },
+      "locked_test_sampled_64": {
+        "clear_rate": 0.640625,
+        "wins": 41,
+        "count": 64,
+        "ci95": [0.515625, 0.75],
+        "mean_progress": 960.04296875,
+        "mean_deaths": 1.0,
+        "faults": 0,
+        "control_violations": 0,
+        "file": "runs/sota_v12/eval_locked_test_ckpt_001519_sampled.json"
+      }
+    }
+  },
   "open_hypotheses": []
 }

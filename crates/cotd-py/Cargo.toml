@@ -7,4 +7,7 @@ description = "Zero-JSON C-ABI bindings writing into pinned host buffers"
 [lib]
 crate-type = ["cdylib", "rlib"]
 
+
 [dependencies]
+cotd-env = { path = "../cotd-env" }
+cotd-sim = { path = "../cotd-sim" }

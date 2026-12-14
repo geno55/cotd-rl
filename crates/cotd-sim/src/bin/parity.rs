@@ -2,7 +2,7 @@
 //! NMI handler entry, nested NMIs included.
 //!
 //! usage: parity --rec out/record_X/rec.bin [--rom .game_data/rom/cotd.nes] [--mask FILE]
-//!               [--max-report 20] [--cycles] [--trace]
+//!               [--max-report 20] [--cycles] [--trace] [--movie FILE (chunked recordings)]
 //!
 //! At each NMI entry the sim's RAM is compared with the oracle record of the same NMI, and the
 //! oracle's pad byte for that NMI is applied. The first mismatching record is printed with every
@@ -27,6 +27,11 @@ struct Check {
     cyc0: Option<(u64, u64)>,
     mismatch: bool,
     verbose_from: usize,
+    /// chunked recordings (record.lua START): NMIs before the first record take their pad from the
+    /// movie (index = sim frame_no at NMI entry) and are not compared
+    movie: Vec<u8>,
+    skip: u64,
+    entries: u64,
 }
 
 thread_local! {
@@ -39,6 +44,23 @@ fn on_entry(m: &mut Machine) {
         let ck = g.as_mut().unwrap();
         if ck.k >= ck.n || ck.mismatch {
             return;
+        }
+        ck.entries += 1;
+        let mpad = ck.movie.get(m.frame_no as usize).copied().unwrap_or(0);
+        if ck.skip > 0 && ck.k == 0 && ck.entries <= ck.skip {
+            // old chunked recordings (START=n): align on the NMI index
+            m.pad[0] = mpad;
+            return;
+        }
+        if ck.skip == 0 && !ck.movie.is_empty() && ck.k == 0 {
+            // align on the first record's frame (record.lua movie runs store the sim frame_no)
+            // ppu.frameCount is already incremented at NMI entry: record frame = sim frame_no + 1
+            let f0 = u32::from_le_bytes(ck.rec[4..8].try_into().unwrap()) as u64 - 1;
+            if m.frame_no < f0 {
+                m.pad[0] = mpad;
+                return;
+            }
+            println!("first compared NMI: sim frame_no {} (entry {}), record frame {} index {}", m.frame_no, ck.entries, f0, ck.skip);
         }
         let k = ck.k;
         let r = &ck.rec[k * REC..(k + 1) * REC];
@@ -77,7 +99,7 @@ fn on_entry(m: &mut Machine) {
             let (o0, s0) = *ck.cyc0.get_or_insert((cyc_o, m.cyc));
             println!("rec {} frame {} depth {} oracle entry {} prevRTI {} | sim entry {} prevRTI {} (sim-oracle {}) | ppumask {:02X} ctrl {:02X} tt {:04X} rt {:04X} oam0 {:02X?} mapper {:02X} spr0 {:?}", k, frame, m.nmi_depth, cyc_o - o0, rti_o.wrapping_sub(o0), m.cyc - s0, m.last_rti_cycle.wrapping_sub(s0), (m.cyc - s0) as i64 - (cyc_o - o0) as i64, m.ppumask, m.ppuctrl, m.tt, m.rt, &m.oam[0..4], m.mapper, sp0);
         }
-        m.pad[0] = pad;
+        m.pad[0] = if ck.movie.is_empty() { pad } else { mpad };
         ck.k += 1;
     });
 }
@@ -107,6 +129,10 @@ fn main() {
         }
     }
     let n = rec.len() / REC;
+    let skip = if n > 0 { u32::from_le_bytes(rec[0..4].try_into().unwrap()) as u64 } else { 0 };
+    if skip > 0 && get("--movie").is_none() {
+        panic!("recording starts at NMI {}: pass --movie (the movie it was recorded from)", skip);
+    }
     CHECK.with(|c| {
         *c.borrow_mut() = Some(Check {
             rec,
@@ -119,6 +145,9 @@ fn main() {
             cyc0: None,
             mismatch: false,
             verbose_from: get("--verbose-from").map(|s| s.parse().unwrap()).unwrap_or(usize::MAX),
+            movie: get("--movie").map(|p| std::fs::read(p).expect("read movie")).unwrap_or_default(),
+            skip,
+            entries: 0,
         })
     });
     let rom = load_rom(&rom).expect("rom");

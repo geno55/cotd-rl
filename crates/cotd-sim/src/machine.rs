@@ -87,6 +87,8 @@ pub struct Machine {
     pub nmi_count: u64,
     /// CPU cycle at which the most recent NMI handler started (first handler instruction).
     pub last_nmi_cycle: u64,
+    /// frame_no at the most recent NMI entry.
+    pub last_nmi_frame: u64,
     /// CPU cycle after the most recent NMI handler's RTI.
     pub last_rti_cycle: u64,
     /// Called at each NMI handler entry (oracle comparison, tracing).
@@ -158,6 +160,7 @@ impl Machine {
             fault: None,
             nmi_count: 0,
             last_nmi_cycle: 0,
+            last_nmi_frame: 0,
             last_rti_cycle: 0,
             on_nmi_entry: None,
             tracing: false,

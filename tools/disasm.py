@@ -5,7 +5,7 @@ usage: python -I tools/disasm.py [--cdl FILE ...] [--out DIR] [--labels tools/la
 Inputs
   ROM          .game_data/rom/cotd.nes
   CDL files    Mesen code/data logs (one flag byte per PRG byte: 1 code, 2 data, 4 jump target,
-               8 sub entry). Default: every out/record_cdl_*/prg.cdl plus .game_data/cdl/*.cdl.
+               8 sub entry). Default: every out/*/prg.cdl plus .game_data/cdl/*.cdl.
                The merge is saved to .game_data/cdl/merged.cdl.
   labels       optional "BANK:ADDR name" lines (committed; our own names).
 
@@ -20,7 +20,7 @@ Method
 
 Output (all under --out, default .game_data/asm, never committed)
   bank0.s, bank1.s   ca65 source (.org $8000); abs-mode operands below $100 use the a: prefix
-  rebuild check      ca65/ld65 from C:/Users/geno5/tools/cc65/bin; prints MATCH or the first diff
+  rebuild check      ca65/ld65 from $CC65_BIN (or PATH); prints MATCH or the first diff
   report.txt         coverage, indirect JMP sites, rejected blocks
 """
 import argparse
@@ -34,7 +34,7 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 from opcodes import OPCODES  # noqa: E402
 
-CC65 = 'C:/Users/geno5/tools/cc65/bin'
+CC65 = os.environ.get('CC65_BIN', '')
 BRANCHES = {'BPL', 'BMI', 'BVC', 'BVS', 'BCC', 'BCS', 'BNE', 'BEQ'}
 ENDS = {'RTS', 'RTI', 'JMP', 'BRK'}
 
@@ -138,6 +138,22 @@ class Bank:
                 self.indirect.append(pc)
             if name in ENDS:
                 break
+            # `LDA/LDX/LDY #imm` (optionally followed by STA/STX/STY which leave Z unchanged)
+            # then BNE (imm != 0) or BEQ (imm == 0) is an always-taken branch (e.g. 1:FD91, 1:E9F6)
+            if name in ('BNE', 'BEQ') and len(out) >= 2:
+                k = len(out) - 2
+                while k > 0 and out[k][1][0] in ('STA', 'STX', 'STY'):
+                    k -= 1
+                pn, pm, _, pv = out[k][1]
+                if pn in ('LDA', 'LDX', 'LDY') and pm == 'imm' and (pv != 0) == (name == 'BNE'):
+                    break
+            # Complementary branch pair (e.g. BCS then BCC at 1:EEF3/EEF5): one always takes,
+            # so fall-through is unreachable and bytes after it are data/padding
+            if name in BRANCHES and len(out) >= 2:
+                pn = out[-2][1][0]
+                if (pn, name) in (('BCS', 'BCC'), ('BCC', 'BCS'), ('BEQ', 'BNE'), ('BNE', 'BEQ'),
+                                  ('BPL', 'BMI'), ('BMI', 'BPL'), ('BVC', 'BVS'), ('BVS', 'BVC')):
+                    break
             pc += ln
             if pc > 0xFFFF:
                 return None
@@ -217,6 +233,12 @@ def analyse(i, data, cdl, names=None):
         if f & 1 and (o == 0 or not bk.cdl[o - 1] & 1):
             seeds.append(0x8000 + o)
     seeds += [a for (b, a) in (names or {}) if b == i]
+    # cross-bank trampolines ($8000-$809C, same layout in both banks: JSR $809D/$8085 first): a stub
+    # runs its first JSR in one bank and continues in the other, so every stub is code in both banks
+    # even where coverage only executed one copy
+    for o in range(0, 0x9D - 2):
+        if data[o] == 0x20 and data[o + 2] == 0x80 and data[o + 1] in (0x9D, 0x85):
+            seeds.append(0x8000 + o)
     bk.run(seeds)
     # executed code reached only through RTS dispatch (pushed address - 1) or similar: seed the
     # first undecoded executed byte of each run and repeat until nothing changes
@@ -337,7 +359,7 @@ def main():
     ap.add_argument('--labels', default=os.path.join(HERE, 'labels.txt'))
     a = ap.parse_args()
     hdr, banks, chr_ = load_rom(a.rom)
-    cdls = a.cdl or (glob.glob(os.path.join(ROOT, 'out', 'record_cdl_*', 'prg.cdl'))
+    cdls = a.cdl or (glob.glob(os.path.join(ROOT, 'out', '*', 'prg.cdl'))
                      + glob.glob(os.path.join(ROOT, '.game_data', 'cdl', '*.cdl')))
     cdls = [c for c in cdls if not c.endswith('merged.cdl')]
     cdl = merged_cdl(cdls, 0x10000)

@@ -1,7 +1,9 @@
 """Decode the enemy spawn tables in bank 0 ($F340 stage table, read by bank0 $F2C5).
 stage ($0A) -> 6 screen pointers ($38) -> per-slot pointer -> 10-byte spawn record."""
-B0 = open(r'C:/Users/geno5/Documents/Claude/game-autoresearch/cotd/.game_data/asm/bank0.bin', 'rb').read()
-B1 = open(r'C:/Users/geno5/Documents/Claude/game-autoresearch/cotd/.game_data/asm/bank1.bin', 'rb').read()
+import os
+_ASM = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), '.game_data', 'asm')
+B0 = open(os.path.join(_ASM, 'bank0.bin'), 'rb').read()
+B1 = open(os.path.join(_ASM, 'bank1.bin'), 'rb').read()
 def w(a): return B0[a - 0x8000] | (B0[a - 0x8000 + 1] << 8)
 def b(a): return B0[a - 0x8000]
 NSLOT = list(B1[0xB354 - 0x8000:0xB354 - 0x8000 + 6])   # $B354: slots per screen ($6C)

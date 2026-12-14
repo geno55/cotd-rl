@@ -18,6 +18,9 @@ mod game {
 use machine::Machine;
 use std::sync::Arc;
 
+/// Deepest NMI nesting simulated (the game nests NMIs while waiting for a missed sprite-0 hit).
+pub const MAX_NMI_DEPTH: u32 = 24;
+
 /// SHA-256 of the ROM this simulation was built from.
 pub const ROM_SHA256: &str = "2c914f942bad9bffeacadf077e92e73784648357cfdb5c83a9f28c375b3a7e35";
 
@@ -74,6 +77,13 @@ impl Machine {
 
     /// Take an NMI now: push PC and P, run the handler, return.
     pub fn take_nmi(&mut self) {
+        if self.nmi_depth >= MAX_NMI_DEPTH {
+            // ~3+ stack bytes per level: past this the 6502 stack wraps and the game crashes or resets
+            // (arch1: ending credits). Not modelled; the caller sees a fault.
+            self.set_fault(format!("NMI nesting deeper than {}", MAX_NMI_DEPTH));
+            self.nmi_at = u64::MAX;
+            return;
+        }
         self.cyc += 7;
         self.push16(0x8175);
         let p = self.get_p(false);
@@ -85,6 +95,8 @@ impl Machine {
         self.nmi_count += 1;
         self.pad_reads = 0;
         self.last_nmi_cycle = self.cyc;
+        self.sync_frame();
+        self.last_nmi_frame = self.frame_no;
         self.schedule_nmi();
         if let Some(hook) = self.on_nmi_entry {
             hook(self);
@@ -106,6 +118,9 @@ pub struct StepInfo {
     pub nmis: u32,
     /// CPU cycle at which the most recent NMI handler started.
     pub nmi_cycle: u64,
+    /// Frame (Machine::frame_no) of the most recent NMI. Mesen's frame number is this + 1, and a
+    /// Mesen input movie (one pad byte per frame) holds this step's pad at index frame.
+    pub frame: u64,
 }
 
 #[derive(Clone)]
@@ -149,7 +164,7 @@ impl Sim {
                 m.set_fault("no NMI for 1000 vblanks".into());
             }
         }
-        StepInfo { nmis: (m.nmi_count - n0) as u32, nmi_cycle: m.last_nmi_cycle }
+        StepInfo { nmis: (m.nmi_count - n0) as u32, nmi_cycle: m.last_nmi_cycle, frame: m.last_nmi_frame }
     }
 
     pub fn fault(&self) -> Option<&str> {

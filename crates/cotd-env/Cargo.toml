@@ -2,6 +2,8 @@
 name = "cotd-env"
 version = "0.1.0"
 edition = "2021"
-description = "Vectorized RL env, CoW snapshots, FastPool, scripted teachers"
+description = "Game layer, actions, progress, search and vectorized env for cotd"
 
 [dependencies]
+cotd-sim = { path = "../cotd-sim" }
+rayon = "1"

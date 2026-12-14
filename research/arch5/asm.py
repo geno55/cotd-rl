@@ -1,11 +1,12 @@
 """Print bank1.s / bank0.s listing lines for an address range: asm.py [bank] START END"""
-import re, sys
+import os, re, sys
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 args = sys.argv[1:]
 bank = '1'
 if len(args) == 3:
     bank = args.pop(0)
 a, b = int(args[0], 16), int(args[1], 16)
-path = r'C:/Users/geno5/Documents/Claude/game-autoresearch/cotd/.game_data/asm/bank%s.s' % bank
+path = os.path.join(ROOT, '.game_data', 'asm', f'bank{bank}.s')
 lines = open(path).read().splitlines()
 on = False
 pending = []
